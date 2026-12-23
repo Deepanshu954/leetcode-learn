@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inside the LeetCode project</title>
+    <meta name="description" content="An interactive guide to how Leetcode_project works: follow a submission from the editor to the verdict, read the real code beside each explanation, try the parts yourself, and practise explaining them." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // Before the first paint, so the page never flashes in the wrong colours.
+      try {
+        const saved = JSON.parse(localStorage.getItem('leetcode-learn:theme'));
+        if (saved) document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This guide is interactive and needs JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

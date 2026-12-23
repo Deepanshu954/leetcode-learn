@@ -1,0 +1,590 @@
+{
+  "commit": "5da2eee269dba2b9a1833b0e03b7756e676e5f6e",
+  "checkedOn": "2026-12-23",
+  "machine": "Node v22.24.0, 4 CPUs, everything on one machine",
+  "cleanInstall": {
+    "ok": false,
+    "message": "`npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing."
+  },
+  "startOnLinux": {
+    "starts": false,
+    "message": "Error: Cannot find module '../models/user'"
+  },
+  "asCommitted": {
+    "secondSignUp": {
+      "status": 400,
+      "message": "Error: MongoServerError: E11000 duplicate key error collection: lab.users index: problemSolved_1 dup key: { problemSolved: undefined }"
+    },
+    "createForm": {
+      "status": 400,
+      "message": "Error: ValidationError: visibleTestCases.0.explaination: Path `explaination` is required., visibleTestCases.1.explaination: Path `explaination` is required.",
+      "judgeBatches": 3
+    },
+    "linkedListTag": {
+      "status": 400,
+      "message": "Error: ValidationError: tags: `linkedList` is not a valid enum value for path `tags`., visibleTestCases.0.explaination: Path `explaination` is required., visibleTestCases.1.explaination: Path `explaination` is required."
+    },
+    "referenceWrongOnHidden": {
+      "status": 201,
+      "message": "Problem Saved Successfully"
+    },
+    "updateTitleOnly": {
+      "status": 500,
+      "message": "Error: TypeError: referenceSolution is not iterable"
+    },
+    "secondSolver": {
+      "status": 500,
+      "message": "Internal Server Error MongoServerError: Plan executor error during update :: caused by :: E11000 duplicate key error collection: lab.users index: problemSolved_1 dup key: { problemSolved: ObjectId('6b2b55c5f9948c745eb376ee') }",
+      "stored": [
+        "accepted"
+      ]
+    },
+    "verdicts": [
+      {
+        "program": "Right answer",
+        "judge": "Accepted",
+        "judgeId": 3,
+        "stored": "accepted",
+        "message": null,
+        "solved": true
+      },
+      {
+        "program": "Wrong answer",
+        "judge": "Wrong Answer",
+        "judgeId": 4,
+        "stored": "error",
+        "message": null,
+        "solved": true
+      },
+      {
+        "program": "Too slow",
+        "judge": "Time Limit Exceeded",
+        "judgeId": 5,
+        "stored": "wrong",
+        "message": null,
+        "solved": true
+      },
+      {
+        "program": "Does not compile",
+        "judge": "Compilation Error",
+        "judgeId": 6,
+        "stored": "wrong",
+        "message": null,
+        "solved": true
+      },
+      {
+        "program": "Crashes",
+        "judge": "Runtime Error (NZEC)",
+        "judgeId": 11,
+        "stored": "wrong",
+        "message": "Error: boom",
+        "solved": true
+      }
+    ],
+    "polling": [
+      {
+        "judgeBusyMs": 2000,
+        "roundTripMs": 50,
+        "statusRequests": 39,
+        "tookMs": 2112
+      },
+      {
+        "judgeBusyMs": 2000,
+        "roundTripMs": 100,
+        "statusRequests": 20,
+        "tookMs": 2160
+      },
+      {
+        "judgeBusyMs": 2000,
+        "roundTripMs": 200,
+        "statusRequests": 11,
+        "tookMs": 2442
+      }
+    ],
+    "judgeRefuses": {
+      "run": {
+        "status": 500,
+        "message": "Internal Server Error TypeError: Cannot read properties of undefined (reading 'map')"
+      },
+      "submit": {
+        "status": 500,
+        "message": "Internal Server Error TypeError: Cannot read properties of undefined (reading 'map')"
+      },
+      "stored": "pending"
+    },
+    "over20Tests": {
+      "create": 201,
+      "submit": 500
+    },
+    "twoSubmitsAtOnce": {
+      "entriesInSolvedList": 2
+    },
+    "problemReply": {
+      "fields": [
+        "_id",
+        "title",
+        "description",
+        "difficulty",
+        "tags",
+        "visibleTestCases",
+        "startCode",
+        "referenceSolution"
+      ],
+      "referenceSolutions": 3,
+      "hiddenTests": false
+    },
+    "emptyHistory": {
+      "status": 200,
+      "body": "No Submission is persent",
+      "serverClosedConnection": true
+    },
+    "cookie": "token=<jwt>; Max-Age=3600; Path=/; Expires=<in 1 hour>",
+    "tokenPayload": [
+      "_id",
+      "emailId",
+      "role",
+      "iat",
+      "exp"
+    ],
+    "signIn": {
+      "unknownEmail": {
+        "status": 401,
+        "message": "Error: TypeError: Cannot read properties of null (reading 'password')"
+      },
+      "wrongPassword": {
+        "status": 401,
+        "message": "Error: Error: Invalid Credentials"
+      },
+      "emailAsOperator": 201,
+      "weakPassword": {
+        "status": 400,
+        "message": "Error: Error: Week Password"
+      }
+    },
+    "logout": {
+      "key": "token:<jwt>",
+      "value": "Blocked",
+      "secondsLeft": 3600,
+      "oldTokenAgain": {
+        "status": 401,
+        "message": "Error: Invalid Token"
+      }
+    },
+    "demotedAdmin": {
+      "status": 200,
+      "message": "Successfully Deleted"
+    },
+    "uploadSignature": {
+      "fields": [
+        "signature",
+        "timestamp",
+        "public_id",
+        "api_key",
+        "cloud_name",
+        "upload_url"
+      ],
+      "signatureLength": 40
+    },
+    "thumbnail": "<img src='https://res.cloudinary.com/lab/video/upload/v1/leetcode-solutions/<id>' />",
+    "afterDeletingProblem": {
+      "submissionsLeft": 13,
+      "videoRecordsLeft": 1,
+      "usersStillListingIt": 10,
+      "cloudinaryDeletes": 0
+    },
+    "adminRegisters": {
+      "status": 201,
+      "cookieNowBelongsTo": "helper@example.com"
+    },
+    "prompt": {
+      "model": "/v1beta/models/gemini-1.5-flash:generateContent",
+      "lines": [
+        "[EXAMPLES]: [object Object]",
+        "[startCode]: [object Object]"
+      ]
+    },
+    "aiRefuses": {
+      "chat": {
+        "status": 0,
+        "message": "no answer (UND_ERR_SOCKET)"
+      },
+      "nextRequestByAnyone": 0,
+      "serverRunning": false
+    },
+    "redisDrops": {
+      "serverRunning": false,
+      "nextRequestByAnyone": 0
+    },
+    "page": {
+      "titleContrastOnBlack": {
+        "light": 1.2,
+        "dark": 19.6
+      },
+      "adminLink": {
+        "rightAfterSignIn": false,
+        "afterRefresh": true
+      },
+      "weakPassword": {
+        "serverSays": "400 Error: Error: Week Password",
+        "pageMentionsPassword": false
+      },
+      "tokenReadableByScripts": true,
+      "explanationLine": "Explanation:",
+      "solutionsBeforeSolving": 3,
+      "editorialWithoutVideo": [
+        "0:00",
+        "NaN:NaN"
+      ],
+      "openingAdminPageDirectly": {
+        "asked": "/admin/create",
+        "landedOn": "/"
+      },
+      "failedSignIn": {
+        "pageShows": [
+          "Leetcode",
+          "Email",
+          "Password",
+          "Login"
+        ],
+        "emailBox": ""
+      },
+      "chatRequests": [
+        [
+          "model: Hi, How are you",
+          "user: I am Good"
+        ],
+        [
+          "model: Hi, How are you",
+          "user: I am Good",
+          "user: Is a hash map useful here?",
+          "model: Reply 1"
+        ]
+      ],
+      "emptyHistory": {
+        "pageShows": "",
+        "blankPage": true,
+        "error": "a.map is not a function"
+      },
+      "panelsOnA390pxPhone": [
+        195,
+        195
+      ],
+      "codeAfterSwitchingLanguage": "// javascript starter",
+      "updateProblemPage": "",
+      "wrongAnswerShows": [
+        "❌",
+        "Test Cases Passed: 0/3"
+      ],
+      "badgeAfterOnlyAWrongAnswer": true,
+      "easyBadge": "badge-error",
+      "submitWhenJudgeFails": "Click \"Submit\" to submit your solution for evaluation.",
+      "runWhenJudgeFails": {
+        "blankPage": true,
+        "error": "Cannot read properties of undefined (reading 'map')"
+      },
+      "createForm": {
+        "alert": "Error: Request failed with status code 400"
+      },
+      "somebodyElseAfterAiRefusal": {
+        "askerSees": "Error from AI Chatbot",
+        "readerLandsOn": "/signup"
+      }
+    },
+    "mongoStops": {
+      "status": 401,
+      "message": "Error: connect ECONNREFUSED 127.0.0.1:24300",
+      "waitedSeconds": 30
+    },
+    "redisMissingAtStart": {
+      "processRunning": true,
+      "listening": false,
+      "log": "Error: Error: connect ECONNREFUSED 127.0.0.1:24301"
+    }
+  },
+  "withFixes": {
+    "secondSignUp": {
+      "status": 201,
+      "message": "Loggin Successfully"
+    },
+    "createForm": {
+      "status": 201,
+      "message": "Problem Saved Successfully",
+      "judgeBatches": 3
+    },
+    "linkedListTag": {
+      "status": 201,
+      "message": "Problem Saved Successfully"
+    },
+    "referenceWrongOnHidden": {
+      "status": 201,
+      "message": "Problem Saved Successfully"
+    },
+    "updateTitleOnly": {
+      "status": 500,
+      "message": "Error: TypeError: referenceSolution is not iterable"
+    },
+    "secondSolver": {
+      "status": 201,
+      "message": "accepted",
+      "stored": [
+        "accepted"
+      ]
+    },
+    "verdicts": [
+      {
+        "program": "Right answer",
+        "judge": "Accepted",
+        "judgeId": 3,
+        "stored": "accepted",
+        "message": null,
+        "solved": true
+      },
+      {
+        "program": "Wrong answer",
+        "judge": "Wrong Answer",
+        "judgeId": 4,
+        "stored": "wrong",
+        "message": null,
+        "solved": false
+      },
+      {
+        "program": "Too slow",
+        "judge": "Time Limit Exceeded",
+        "judgeId": 5,
+        "stored": "error",
+        "message": "Time Limit Exceeded",
+        "solved": false
+      },
+      {
+        "program": "Does not compile",
+        "judge": "Compilation Error",
+        "judgeId": 6,
+        "stored": "error",
+        "message": "error: 'x' was not declared in this scope",
+        "solved": false
+      },
+      {
+        "program": "Crashes",
+        "judge": "Runtime Error (NZEC)",
+        "judgeId": 11,
+        "stored": "error",
+        "message": "Error: boom",
+        "solved": false
+      }
+    ],
+    "polling": [
+      {
+        "judgeBusyMs": 2000,
+        "roundTripMs": 50,
+        "statusRequests": 3,
+        "tookMs": 2225
+      },
+      {
+        "judgeBusyMs": 2000,
+        "roundTripMs": 100,
+        "statusRequests": 3,
+        "tookMs": 2428
+      },
+      {
+        "judgeBusyMs": 2000,
+        "roundTripMs": 200,
+        "statusRequests": 3,
+        "tookMs": 2828
+      }
+    ],
+    "judgeRefuses": {
+      "run": {
+        "status": 500,
+        "message": "Internal Server Error TypeError: Cannot read properties of undefined (reading 'map')"
+      },
+      "submit": {
+        "status": 500,
+        "message": "Internal Server Error TypeError: Cannot read properties of undefined (reading 'map')"
+      },
+      "stored": "pending"
+    },
+    "over20Tests": {
+      "create": 201,
+      "submit": 500
+    },
+    "twoSubmitsAtOnce": {
+      "entriesInSolvedList": 1
+    },
+    "problemReply": {
+      "fields": [
+        "_id",
+        "title",
+        "description",
+        "difficulty",
+        "tags",
+        "visibleTestCases",
+        "startCode",
+        "referenceSolution"
+      ],
+      "referenceSolutions": 3,
+      "hiddenTests": false
+    },
+    "emptyHistory": {
+      "status": 200,
+      "body": "[]",
+      "serverClosedConnection": false
+    },
+    "cookie": "token=<jwt>; Max-Age=3600; Path=/; Expires=<in 1 hour>",
+    "tokenPayload": [
+      "_id",
+      "emailId",
+      "role",
+      "iat",
+      "exp"
+    ],
+    "signIn": {
+      "unknownEmail": {
+        "status": 401,
+        "message": "Error: TypeError: Cannot read properties of null (reading 'password')"
+      },
+      "wrongPassword": {
+        "status": 401,
+        "message": "Error: Error: Invalid Credentials"
+      },
+      "emailAsOperator": 201,
+      "weakPassword": {
+        "status": 400,
+        "message": "Error: Error: Week Password"
+      }
+    },
+    "logout": {
+      "key": "token:<jwt>",
+      "value": "Blocked",
+      "secondsLeft": 3599,
+      "oldTokenAgain": {
+        "status": 401,
+        "message": "Error: Invalid Token"
+      }
+    },
+    "demotedAdmin": {
+      "status": 401,
+      "message": "Error: Invalid Token"
+    },
+    "uploadSignature": {
+      "fields": [
+        "signature",
+        "timestamp",
+        "public_id",
+        "api_key",
+        "cloud_name",
+        "upload_url"
+      ],
+      "signatureLength": 40
+    },
+    "thumbnail": "<img src='https://res.cloudinary.com/lab/video/upload/v1/leetcode-solutions/<id>' />",
+    "afterDeletingProblem": {
+      "submissionsLeft": 13,
+      "videoRecordsLeft": 1,
+      "usersStillListingIt": 7,
+      "cloudinaryDeletes": 0
+    },
+    "adminRegisters": {
+      "status": 201,
+      "cookieNowBelongsTo": "helper@example.com"
+    },
+    "prompt": {
+      "model": "/v1beta/models/gemini-1.5-flash:generateContent",
+      "lines": [
+        "[EXAMPLES]: [{\"input\":\"2 3\",\"output\":\"5\"}]",
+        "[startCode]: [{\"language\":\"java\",\"initialCode\":\"// start here\"}]"
+      ]
+    },
+    "aiRefuses": {
+      "chat": {
+        "status": 500,
+        "message": "Internal server error"
+      },
+      "nextRequestByAnyone": 200,
+      "serverRunning": true
+    },
+    "redisDrops": {
+      "serverRunning": true,
+      "answeredWhileDown": false,
+      "onceRedisIsBack": 200
+    },
+    "page": {
+      "titleContrastOnBlack": {
+        "light": 1.2,
+        "dark": 19.6
+      },
+      "adminLink": {
+        "rightAfterSignIn": false,
+        "afterRefresh": true
+      },
+      "weakPassword": {
+        "serverSays": "400 Error: Error: Week Password",
+        "pageMentionsPassword": false
+      },
+      "tokenReadableByScripts": true,
+      "openingAdminPageDirectly": {
+        "asked": "/admin/create",
+        "landedOn": "/"
+      },
+      "failedSignIn": {
+        "pageShows": [
+          "Leetcode",
+          "Email",
+          "Password",
+          "Login"
+        ],
+        "emailBox": ""
+      },
+      "explanationLine": "Explanation: Add them.",
+      "solutionsBeforeSolving": 3,
+      "editorialWithoutVideo": [
+        "0:00",
+        "NaN:NaN"
+      ],
+      "chatRequests": [
+        [
+          "model: Hi, How are you",
+          "user: I am Good",
+          "user: Is a hash map useful here?"
+        ],
+        [
+          "model: Hi, How are you",
+          "user: I am Good",
+          "user: Is a hash map useful here?",
+          "model: Reply 1",
+          "user: What about negatives?"
+        ]
+      ],
+      "emptyHistory": {
+        "pageShows": "No submissions found for this problem",
+        "blankPage": false,
+        "error": null
+      },
+      "updateProblemPage": "",
+      "panelsOnA390pxPhone": [
+        195,
+        195
+      ],
+      "codeAfterSwitchingLanguage": "// javascript starter",
+      "easyBadge": "badge-error",
+      "submitWhenJudgeFails": "Click \"Submit\" to submit your solution for evaluation.",
+      "wrongAnswerShows": [
+        "❌",
+        "Test Cases Passed: 0/3"
+      ],
+      "badgeAfterOnlyAWrongAnswer": false,
+      "runWhenJudgeFails": {
+        "blankPage": true,
+        "error": "Cannot read properties of undefined (reading 'map')"
+      },
+      "createForm": {
+        "alert": "Problem created successfully!",
+        "explanationShown": "Explanation: Two plus three.",
+        "starterCode": "// javascript starter from the form"
+      },
+      "somebodyElseAfterAiRefusal": {
+        "askerSees": "Error from AI Chatbot",
+        "readerLandsOn": "/"
+      }
+    }
+  }
+}

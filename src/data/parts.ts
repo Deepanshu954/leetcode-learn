@@ -1,0 +1,86 @@
+import { be, fe } from '../lib/source';
+import type { Part, Place, Service } from './types';
+
+export const SERVICES: Service[] = ['mongo', 'redis', 'judge', 'gemini', 'cloudinary'];
+
+export const PARTS: Record<Place, Part> = {
+  browser: {
+    id: 'browser',
+    name: 'Browser',
+    detail: 'React app',
+    carries: 'requests with the login cookie',
+    job: 'Shows the problems, the code editor and the results. It keeps one shared piece of state, who is signed in, and asks the API for everything else.',
+    why: 'The problem page has a lot going on at once: tabs, an editor, results, a chat. React redraws only what changed.',
+    instead: 'Pages rendered on the server. Simpler for the problem list, awkward for the editor.',
+    whenDown: 'Nothing to see. If only the API is down, the app opens and sends you to the sign-up page, because it cannot confirm who you are.',
+    code: fe('utils/axiosClient.js', 3, 9),
+  },
+  api: {
+    id: 'api',
+    name: 'API',
+    detail: 'Express, one process',
+    carries: 'everything goes through here',
+    job: 'Answers 19 routes in five groups: accounts, problems, submissions, the tutor and videos. It checks who is asking, then talks to the service that has the answer.',
+    why: 'JavaScript on both sides, and most of its time is spent waiting for others, which Node does cheaply.',
+    instead: 'Any web framework would do. The work is in the services behind it.',
+    whenDown: 'Everyone is locked out. It is one process, so whatever stops it stops it for all users at once.',
+    code: be('index.js', 26, 30),
+  },
+  mongo: {
+    id: 'mongo',
+    name: 'MongoDB',
+    detail: 'the only lasting storage',
+    carries: 'problems, users, submissions',
+    job: 'Stores users, problems, submissions and video records. Every signed-in request also loads the user from here.',
+    why: 'A problem is one natural document: its text, test cases, starter code and solutions are always read together.',
+    instead: 'PostgreSQL. It would need about four tables for a problem, and would enforce the links between them.',
+    whenDown: 'The API stays up, but each signed-in request waits 30 seconds and is then told it is not signed in.',
+    code: be('config/db.js', 3, 5),
+  },
+  redis: {
+    id: 'redis',
+    name: 'Redis',
+    detail: 'logged-out tokens',
+    carries: 'has this token logged out?',
+    job: 'Remembers tokens that were logged out before they expired. Nothing else: it is not a cache here.',
+    why: 'The answer is needed on every request, and each entry should vanish by itself when the token would have expired. Redis does both.',
+    instead: 'A MongoDB collection with a TTL index. One service fewer, slightly slower.',
+    whenDown: 'The API process stops, because nothing listens for the error that a lost connection raises.',
+    code: be('controllers/userAuthent.js', 81, 82),
+  },
+  judge: {
+    id: 'judge',
+    name: 'Judge0',
+    detail: 'runs submitted code',
+    carries: 'code out, verdicts back',
+    job: 'Compiles and runs each submission in a sandbox, once per test case, and compares the output with the expected one.',
+    why: 'Running strangers’ code on your own server is the most dangerous thing this project could do. Judge0 is built for it.',
+    instead: 'Your own Judge0 server or your own containers. No quota, but the sandbox becomes your job.',
+    whenDown: 'Run and Submit answer with an error. A submission that was already saved stays “pending” for good.',
+    code: be('utils/problemUtility.js', 14, 20),
+  },
+  gemini: {
+    id: 'gemini',
+    name: 'Gemini',
+    detail: 'the AI tutor',
+    carries: 'the chat and the problem text',
+    job: 'Answers questions in the ChatAI tab, with instructions to help only with the current problem.',
+    why: 'A hint is a language task. One HTTP call buys it.',
+    instead: 'Hints written by the problem’s author. Free and reliable, but they cannot answer a question.',
+    whenDown: 'One failed call stops the API process, for everyone.',
+    code: be('controllers/solveDoubt.js', 9, 11),
+  },
+  cloudinary: {
+    id: 'cloudinary',
+    name: 'Cloudinary',
+    detail: 'editorial videos',
+    carries: 'signatures and video records',
+    job: 'Stores the solution videos and serves them to viewers. The admin’s browser uploads straight to it.',
+    why: 'A 100 MB video never has to pass through the API, and playback comes from a network built for media.',
+    instead: 'Object storage with signed upload links, such as S3, plus your own video processing.',
+    whenDown: 'Videos do not play and uploads fail. Everything else works.',
+    code: be('controllers/videoSection.js', 35, 38),
+  },
+};
+
+export const partName = (id: string) => PARTS[id as Place]?.name ?? id;

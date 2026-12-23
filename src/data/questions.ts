@@ -1,0 +1,405 @@
+import results from '../../experiments/results.json';
+import { be, fe } from '../lib/source';
+import { LANES, call, reply, sequence, table } from './blocks';
+import type { Question } from './types';
+
+const seen = results.asCommitted;
+const fixed = results.withFixes;
+
+export const QUESTIONS: Question[] = [
+  {
+    id: 1,
+    title: 'What is this project, in one minute?',
+    say: 'It is a practice site for coding problems, like LeetCode. You read a problem, write JavaScript, Java or C++ in the browser, and get a verdict within seconds. In front is a React app, behind it one Express API. MongoDB stores the users, problems and submissions. Submitted code never runs on the project’s own server: it goes to Judge0, a service that runs it in a sandbox against hidden tests. Two smaller parts are an AI tutor based on Gemini, and solution videos on Cloudinary. The interesting part is the way of a submission: one request that saves the attempt, sends it to the judge, waits for the result and turns it into a verdict.',
+    visual: { type: 'map', title: 'The seven parts', services: ['mongo', 'redis', 'judge', 'gemini', 'cloudinary'] },
+    remember: ['React, Express, MongoDB', 'Judge0 runs the code', 'One request per submission'],
+    deeper: [
+      'The API has 19 routes: two open, ten for signed-in users, seven for admins.',
+      'Redis is there for one thing only, remembering tokens that were logged out.',
+      'The backend is about 1,400 lines, the frontend about 3,000.',
+    ],
+    code: [be('index.js', 26, 30)],
+    followUps: [
+      { q: 'What was the hardest part?', a: 'Judging. It depends on an outside service that answers later, and its answers have to be translated into something a person understands.' },
+      { q: 'Who are the users?', a: 'People who practise, and admins who add problems. An admin is an ordinary account with a different role.' },
+    ],
+    avoid: 'Listing technologies without saying what each one is for. “We used Redis” invites “for what?”',
+  },
+  {
+    id: 2,
+    title: 'What happens when I press Submit?',
+    say: 'The browser posts the code and the language. The API first checks the login. Then it loads the problem with its hidden tests and saves the submission as pending, so the attempt is on record whatever happens next. It sends one batch to Judge0, with one entry per hidden test, and gets a token for each. With those tokens it asks for the results until all of them are finished. Then a loop counts the passed tests, adds up the run times and decides on one word: accepted, wrong or error. The submission is updated, the problem is added to the solved list, and the reply goes back. All of that happens inside a single HTTP request.',
+    visual: sequence(
+      'One submission',
+      [LANES.browser, LANES.api, LANES.mongo, LANES.judge],
+      [
+        call('browser', 'api', 'code and language'),
+        call('api', 'mongo', 'problem with hidden tests'),
+        call('api', 'mongo', 'save as pending'),
+        call('api', 'judge', 'one batch, one entry per test'),
+        reply('judge', 'api', 'tokens'),
+        call('api', 'judge', 'finished?'),
+        reply('judge', 'api', 'results'),
+        call('api', 'mongo', 'verdict and solved list'),
+        reply('api', 'browser', 'accepted, 3 of 3'),
+      ],
+    ),
+    remember: ['Save as pending first', 'Batch, tokens, poll', 'Everything in one request'],
+    deeper: [
+      'Run is the same path with the visible tests, and nothing is stored.',
+      'The reply contains only counts. Returning inputs or outputs would leak the hidden tests.',
+      'Known bugs on this path: the wait between two questions does nothing, wrong and error are swapped, and every judged submission is marked as solved.',
+    ],
+    code: [be('controllers/userSubmission.js', 26, 54)],
+    followUps: [
+      { q: 'Why save it before judging?', a: 'If the judge fails, the attempt is not lost. The other half is missing, though: nobody comes back to a submission that stays pending.' },
+      { q: 'What if the browser closes in between?', a: 'The API finishes and stores the verdict. It is in the submission history the next time.' },
+    ],
+    avoid: 'Saying “in real time”. The page waits for one reply; there is no live connection.',
+  },
+  {
+    id: 3,
+    title: 'Why Judge0, and not your own server?',
+    say: 'Because running a stranger’s program is the most dangerous thing this project could do. The program could read the server’s files, open network connections, use all the memory or simply never stop. Preventing that takes a sandbox with limits on time, memory and system calls, and somebody who keeps it up to date. Judge0 is exactly that, and it brings compilers for many languages. The price is a quota, a round trip over the network for every question, and a dependency: when Judge0 is down, nobody can run or submit anything. Reading problems still works. If the bill ever passed the cost of a server, the same software can be hosted by the project itself, because it is open source.',
+    visual: table(
+      ['', 'Your own process', 'Your own sandbox', 'Judge0 as a service'],
+      [
+        ['A bad program can', 'Take over the server', 'Fill its box', 'Do nothing to you'],
+        ['Work to run it', 'None', 'A lot, and forever', 'Almost none'],
+        ['Cost', 'Free', 'A server', 'A quota per request'],
+        ['When it breaks', 'Everything breaks', 'Judging stops', 'Judging stops'],
+      ],
+      'Three places to run a stranger’s code.',
+    ),
+    remember: ['Strangers’ code is hostile', 'A sandbox is a product', 'Paid with a quota'],
+    deeper: [
+      'Judge0 compares the output itself: the API sends the expected output with each test and gets a status back.',
+      'The language is a number: 63 for JavaScript, 62 for Java, 54 for C++.',
+      'Its JavaScript is Node 12, so newer syntax fails there although it works in the browser.',
+    ],
+    code: [be('utils/problemUtility.js', 4, 20)],
+    followUps: [
+      { q: 'Could Docker alone do it?', a: 'A container is a start, not a sandbox. It shares the kernel with the host, so you would add limits on system calls, network, memory and time. That is what Judge0 has already done.' },
+      { q: 'Could the browser run the code?', a: 'JavaScript, yes, and this guide does that in its demo. But then the hidden tests would have to be in the browser too.' },
+    ],
+    avoid: '“Judge0 was easier.” It was also safer, and that is the better reason.',
+  },
+  {
+    id: 4,
+    title: 'How do you get the results back?',
+    say: `By polling. Judge0 accepts a batch and answers at once with one token per test, before anything has run. The API then asks for all tokens in one request and repeats that until every test has a status above two, which means finished. The code intends to wait one second between two questions, but there is a bug: the wait function starts a timer and returns immediately, so nothing waits. Measured with a judge that takes two seconds, it sent ${seen.polling[1].statusRequests} questions instead of ${fixed.polling[1].statusRequests}. The result is still correct, which is why nobody noticed. The next step after fixing it would be to let Judge0 call back when it is finished, so that nobody has to ask at all.`,
+    visual: table(
+      ['One question takes', 'As committed', 'With a real wait'],
+      seen.polling.map((p, i) => [`${p.roundTripMs} ms`, `${p.statusRequests} questions`, `${fixed.polling[i].statusRequests} questions`]),
+      'Measured: questions sent for one submission, with a judge that needs 2 seconds.',
+    ),
+    remember: ['Tokens first, results later', 'Status above 2 is finished', 'The wait must be a promise'],
+    deeper: [
+      '`await` waits for a promise. An `async` function that only starts a timer returns a promise that is already finished.',
+      'The loop has no deadline. If a test never finishes, the request never ends.',
+      'One request asks for all tokens, so the number of questions does not grow with the number of tests.',
+    ],
+    code: [be('utils/problemUtility.js', 43, 47), be('utils/problemUtility.js', 64, 80)],
+    followUps: [
+      { q: 'What would the correct wait look like?', a: 'Return a promise that the timer finishes: new Promise((resolve) => setTimeout(resolve, ms)).' },
+      { q: 'Polling or callbacks?', a: 'Polling works from anywhere, including a laptop. A callback saves requests but needs a public address that Judge0 can reach.' },
+    ],
+    avoid: '“It waits one second.” It is meant to. Know the difference before someone else finds it.',
+  },
+  {
+    id: 5,
+    title: 'How does login work?',
+    say: 'At sign-up the password is hashed with bcrypt, and only the hash is stored. At login the hash is compared, and the API creates a JSON Web Token with the user’s id, address and role. The token is signed with a secret key and expires after one hour. It goes back as a cookie, so the browser sends it along with every request. A guard in front of each route checks the signature and the age, loads the user from the database, and asks Redis whether the token was logged out. The weak spot is the cookie: it is set without HttpOnly, so any script on the page could read it. That is one more word in the code, and it should be there.',
+    visual: sequence(
+      'Login, then any request',
+      [LANES.browser, LANES.api, LANES.mongo, LANES.redis],
+      [
+        call('browser', 'api', 'address and password'),
+        call('api', 'mongo', 'find the user, compare the hash'),
+        reply('api', 'browser', 'cookie with a signed token'),
+        call('browser', 'api', 'any request, cookie included'),
+        call('api', 'mongo', 'does the user still exist?'),
+        call('api', 'redis', 'was the token logged out?'),
+        reply('api', 'browser', 'the answer'),
+      ],
+    ),
+    remember: ['bcrypt hash, never the password', 'Signed, not encrypted', 'One hour'],
+    deeper: [
+      'Anyone can read a token. The signature only proves that nobody changed it. So nothing secret belongs inside.',
+      'The page keeps the user in Redux, but only as a copy. After a reload it asks `GET /user/check`.',
+      'Unknown address and wrong password give different replies. They should be the same.',
+    ],
+    code: [be('controllers/userAuthent.js', 49, 64), be('middleware/userMiddleware.js', 7, 25)],
+    followUps: [
+      { q: 'Why a cookie and not localStorage?', a: 'Because only a cookie can be hidden from scripts, with HttpOnly. The project uses the cookie but not yet that setting.' },
+      { q: 'What happens after an hour?', a: 'The next request gets a 401. There is no refresh, so the user logs in again, and unsaved code in the editor may be lost.' },
+    ],
+    avoid: '“The token is encrypted.” It is signed. Everyone who has it can read it.',
+  },
+  {
+    id: 6,
+    title: 'A JWT cannot be revoked. How does logout work?',
+    say: 'With a list of exceptions. The token itself stays valid until it expires, so deleting the cookie would not stop a copy. When someone logs out, the API writes the whole token into Redis as a key, with a small value. Then it tells Redis to delete that key at the exact second the token would have expired. From then on, the guard finds the key on every request and refuses the token. The list cannot grow without end, because an entry never lives longer than an hour. Redis fits well here: the lookup is by key, it is needed on every request, and the entries clean themselves up. It is the only thing the project uses Redis for.',
+    visual: {
+      type: 'sample',
+      title: 'What Redis holds after a logout',
+      text: `key     token:eyJhbGciOiJIUzI1NiIsInR5cCI6…\nvalue   ${seen.logout.value}\nTTL     ${seen.logout.secondsLeft} seconds, counting down`,
+    },
+    remember: ['A blocklist, not a session', 'Entries expire with the token', 'Checked on every request'],
+    deeper: [
+      'Tried with a copied token: before the logout it works, afterwards the reply is 401.',
+      'The two calls `set` and `expireAt` could be one, with an expiry option on `set`. If the process stops between them, the key stays forever.',
+      'The key is the full token of over 200 characters. A hash of it would be shorter and would not expose the token to someone who can read Redis.',
+    ],
+    code: [be('controllers/userAuthent.js', 78, 87)],
+    followUps: [
+      { q: 'Could you log someone out everywhere?', a: 'Not like this, because the server does not know which tokens exist. A version number on the user, copied into the token and compared, would do it.' },
+      { q: 'What if Redis is down?', a: 'As committed, the API stops, because nobody listens for the connection error. With a listener, requests wait until Redis is back. Refusing or allowing them in the meantime is a decision to make on purpose.' },
+    ],
+    avoid: '“We delete the token.” The token is on other people’s computers. You can only stop accepting it.',
+  },
+  {
+    id: 7,
+    title: 'What stops a user from acting as an admin?',
+    say: 'A second guard on the server. Seven routes run the admin middleware, which does everything the normal guard does and also requires the admin role. At sign-up the role is always set to user, whatever the request says, and only an admin can create another admin. The page hides the admin links too, but that is only for convenience, because anyone can send requests without the page. There is one gap: the guard reads the role from the token, not from the user it has just loaded. If I take away someone’s role, they keep it until their token expires, up to an hour later. Using the loaded user instead closes the gap and costs nothing.',
+    visual: table(
+      ['Who asks', 'Token says', 'Database says', 'As committed', 'With the fix'],
+      [
+        ['A user', 'user', 'user', '401', '401'],
+        ['An admin', 'admin', 'admin', '200', '200'],
+        ['A demoted admin', 'admin', 'user', String(seen.demotedAdmin.status), String(fixed.demotedAdmin.status)],
+        ['A new admin, old token', 'user', 'admin', '401', '200'],
+      ],
+      'Who may delete a problem.',
+    ),
+    remember: ['The server decides', 'Role from the database', 'The page only hides'],
+    deeper: [
+      'The first admin has to be made by hand in the database. There is no route for it, which is right.',
+      'Creating an admin sets a cookie for the new account, so the creator is suddenly someone else.',
+      'Changing the role inside the token does not work: the signature no longer matches. The [token demo](/demos/token) lets you try.',
+    ],
+    code: [be('middleware/adminMiddleware.js', 18, 30), be('controllers/userAuthent.js', 14, 15)],
+    followUps: [
+      { q: 'Is hiding the button not enough?', a: 'No. The button only saves people a useless click. The request can be sent without it.' },
+      { q: 'Why keep the role in the token at all?', a: 'It saves a lookup if you do not load the user. This guard loads the user anyway, so here it only brings the risk.' },
+    ],
+    avoid: '“The admin page is protected in React.” That protects the page, not the data.',
+  },
+  {
+    id: 8,
+    title: 'Why MongoDB, and how is the data shaped?',
+    say: 'Because a problem is a document. Its description, test cases, starter code and solutions are always read together and belong to nothing else, so they live inside one record. Submissions are different: there is no limit to them, and they are searched on their own, so they have their own collection and point to a user and a problem. One index covers exactly that question: my submissions for this problem. The solved list is a short list of ids inside the user. What MongoDB does not do is check those pointers. When a problem is deleted, its submissions stay behind. A relational database would have refused, so here the code has to take care of it.',
+    visual: table(
+      ['Data', 'Where', 'Why'],
+      [
+        ['Test cases, starter code, solutions', 'Inside the problem', 'Always read together, only a few'],
+        ['Submissions', 'Own collection', 'No limit, searched on their own'],
+        ['Solved problems', 'List of ids in the user', 'Short, and needed as a whole'],
+        ['Videos', 'Own collection', 'Belong to a problem and an admin'],
+      ],
+      'Inside, or pointing to it.',
+    ),
+    remember: ['Read together, store together', 'Unlimited things get a collection', 'Nobody checks the pointers'],
+    deeper: [
+      '`unique: true` on the solved list is a mistake: it compares users with each other, and allows only one user with an empty list.',
+      `Two submissions at the same moment both see that the problem is not in the list yet, and both add it. Observed: ${seen.twoSubmitsAtOnce.entriesInSolvedList} entries. \`$addToSet\` lets the database decide, in one step.`,
+      'The video is looked up by problem, but there is no index on that field.',
+    ],
+    code: [be('Models/submission.js', 57, 58), be('Models/problem.js', 39, 62)],
+    followUps: [
+      { q: 'Would PostgreSQL be wrong?', a: 'Not at all. It would need tables for tests, starter code and solutions, and it would check the links. For this size, both are fine.' },
+      { q: 'What does the index do?', a: 'It keeps the submissions sorted by user and problem, so opening the history reads a handful of entries instead of the whole collection.' },
+    ],
+    avoid: '“MongoDB is faster.” Say which question it answers with one read, and why.',
+  },
+  {
+    id: 9,
+    title: 'How are the hidden tests kept hidden?',
+    say: 'They never leave the server. When a problem is opened, the query lists the fields it wants, and the hidden tests are not on the list. When a solution is submitted, the API loads them itself and sends them to the judge, not to the browser. And the reply to a submission contains only numbers: how many tests passed, the time and the memory. If it said which input failed, people could collect the tests one by one. The same query does send something it should not: the reference solutions, for everyone, before the problem is solved. The page even has a text saying they appear after solving, but it is never shown.',
+    visual: table(
+      ['Field', 'Sent when a problem is opened', 'Should it be?'],
+      [
+        ['Description, examples, starter code', 'Yes', 'Yes'],
+        ['Hidden tests', 'No', 'No'],
+        ['Reference solutions', 'Yes, for all three languages', 'Only after solving'],
+      ],
+      'Recorded from the running project.',
+    ),
+    remember: ['List the fields you send', 'Counts only, no inputs', 'Solutions leak'],
+    deeper: [
+      'Listing the wanted fields is safer than removing the unwanted ones. A field added later stays private until someone lists it.',
+      'Run is allowed to return everything, because its tests are printed in the description.',
+      'The fix is small: look for the problem’s id in the solved list, and only then add the solutions. First, though, the solved list has to become correct.',
+    ],
+    code: [be('controllers/userProblem.js', 163, 165), be('controllers/userSubmission.js', 97, 104)],
+    followUps: [
+      { q: 'Can someone still find the hidden tests?', a: 'A program could try to send its input somewhere, if the judge allowed network access. Judge0 turns it off by default.' },
+      { q: 'Why not tell people which test failed?', a: 'It would help them, and it would reveal the test. A middle way is to show the first failing input after several attempts.' },
+    ],
+    avoid: '“The solutions are hidden in the interface.” They are in the reply, and everyone can open the network tab.',
+  },
+  {
+    id: 10,
+    title: 'How do you know that a new problem can be solved?',
+    say: 'By solving it first. An admin has to provide a working solution in all three languages, and before anything is saved, the API sends each solution to the judge. If a single test fails, the problem is refused. That catches the most common mistake, a wrong expected output, and it is the part of the design I like best. But it checks only the visible tests. A mistake in a hidden test gets through, and then nobody can solve the problem, not even its author. Sending the hidden tests along would close that. The other weakness is the message: the admin only reads that an error occurred, not in which language or on which test.',
+    visual: table(
+      ['Mistake by the author', 'Caught before saving?'],
+      [
+        ['A solution that does not compile', 'Yes'],
+        ['Wrong expected output in an example', 'Yes'],
+        ['Wrong expected output in a hidden test', `No, saved with ${seen.referenceWrongOnHidden.status}`],
+        ['More than 20 hidden tests', `No, saved, and every submission ends in ${seen.over20Tests.submit}`],
+      ],
+      'Tried with the running project.',
+    ),
+    remember: ['Run the author’s solution', 'Visible tests only', 'Say what failed'],
+    deeper: [
+      'Creating a problem costs three batches, one per language. They run one after another.',
+      'The form cannot reach the last step: the database calls one field `explaination`, the page `explanation`.',
+      'Updating a problem runs the same checks, so even a corrected typo needs all solutions again.',
+    ],
+    code: [be('controllers/userProblem.js', 26, 58)],
+    followUps: [
+      { q: 'Why three languages?', a: 'Because users may choose any of them. A limit that is fair in C++ can be impossible in JavaScript, and only a run shows it.' },
+      { q: 'How would you speed it up?', a: 'Send the three batches at the same time. They do not depend on each other.' },
+    ],
+    avoid: '“Problems are validated.” Say against what: the visible tests.',
+  },
+  {
+    id: 11,
+    title: 'How does the AI tutor work?',
+    say: 'The page keeps the conversation and sends all of it with every question. The API adds instructions: you are a tutor for this problem, here is its text, give hints before solutions, and refuse other subjects. Then it passes everything to Gemini and returns the answer. The server stores nothing. Three things are wrong today. The newest question is missing from the request, because React had not updated the list yet, so the tutor is always one message behind. The examples arrive as “object Object”. And an error from Gemini ends the whole process, because the call is not awaited. All three are small fixes. A bigger gap is that the tutor never sees the user’s code.',
+    visual: {
+      type: 'sample',
+      title: 'The first request, as the browser sent it',
+      text: `You typed:   Is a hash map useful here?\n\nIt sent:     ${seen.page.chatRequests[0].join('\n             ')}\n\nExamples:    ${seen.prompt.lines[0].replace('[EXAMPLES]: ', '')}`,
+    },
+    remember: ['The page holds the history', 'One message behind', 'Await the call'],
+    deeper: [
+      'Rules in a prompt are a request, not a lock. The title and description come from the browser, so a signed-in user can replace them.',
+      'Sending the whole conversation every time makes each question longer and more expensive. A limit on its length would help.',
+      'The model’s name is written into the code. Google retires models, so it belongs in a setting.',
+    ],
+    code: [fe('components/ChatAi.jsx', 24, 38), be('controllers/solveDoubt.js', 84, 96)],
+    followUps: [
+      { q: 'How would you let it see the code?', a: 'Send the editor’s content with the question, and add it to the instructions. The page has it already; it only has to pass it on.' },
+      { q: 'How do you keep it from giving away the solution?', a: 'You can ask it to, and you can leave the reference solution out of the prompt, as the project does. You cannot guarantee it.' },
+    ],
+    avoid: '“The AI only answers questions about the problem.” It is asked to. Nothing enforces it.',
+  },
+  {
+    id: 12,
+    title: 'Why do videos not go through your server?',
+    say: 'Because the server would only be in the way. A video of a hundred megabytes would have to be received, kept and sent again, on a process that also answers everybody else. Instead, the admin’s browser uploads straight to Cloudinary. It needs permission for that, and the API gives it in the form of a signature: a hash over the file’s name, the time and a secret. The browser never sees the secret, and if it changes the name, the signature no longer fits. After the upload the browser reports back, and the API asks Cloudinary whether the video really exists before it stores the address. So the server handles a few hundred bytes, however large the video is.',
+    visual: sequence(
+      'Upload in three steps',
+      [LANES.browser, LANES.api, LANES.cloudinary],
+      [
+        call('browser', 'api', '1. may I upload?'),
+        reply('api', 'browser', 'a signature for one file'),
+        call('browser', 'cloudinary', '2. the video and the signature'),
+        reply('cloudinary', 'browser', 'its address'),
+        call('browser', 'api', '3. please save this'),
+        call('api', 'cloudinary', 'does it exist?'),
+      ],
+    ),
+    remember: ['Sign, upload, report', 'The secret stays on the server', 'Bytes, not megabytes'],
+    deeper: [
+      'If the browser closes after step two, the video exists at Cloudinary and nobody knows about it. A nightly clean-up, or a notification from Cloudinary, would find it.',
+      'The API checks that the video exists, but it stores the address the browser sent. Taking the address from Cloudinary’s answer would be safer.',
+      'The size limit of 100 MB is checked only in the page.',
+    ],
+    code: [be('controllers/videoSection.js', 25, 47), fe('components/AdminUpload.jsx', 48, 57)],
+    followUps: [
+      { q: 'Is it a problem that the API key is sent to the browser?', a: 'No. The key says which account is meant. The secret, which makes signatures, is never sent.' },
+      { q: 'What does a stolen signature allow?', a: 'One upload, under one fixed name, for as long as Cloudinary accepts its time stamp.' },
+    ],
+    avoid: '“We upload the video to our database.” The database stores an address.',
+  },
+  {
+    id: 13,
+    title: 'What happens when one of the services is down?',
+    say: `It depends on the service, and not in the way you would want. If Judge0 is down, running and submitting fail, and the rest works. If Cloudinary is down, only videos are missing. If MongoDB is down, each request waits ${seen.mongoStops.waitedSeconds} seconds and then says “not signed in”, which is wrong, but it recovers by itself. The surprising ones are the two least important services. A refused call to the AI, or a short break in the Redis connection, ends the whole API process, because an error goes unhandled. I would fix those two first: one missing await, one missing error listener. The rule behind it is that an optional part must never be able to stop the necessary ones.`,
+    visual: table(
+      ['Down', 'As committed', 'With the fixes'],
+      [
+        ['Gemini', 'The API ends', 'An error in the chat'],
+        ['Redis', 'The API ends', 'Requests wait until it is back'],
+        ['MongoDB', `${seen.mongoStops.waitedSeconds} s, then ${seen.mongoStops.status}`, 'Should be a quick 503'],
+        ['Judge0', '500, submission stays pending', 'Should be a 503 and a clear message'],
+        ['Cloudinary', 'No videos', 'No videos'],
+      ],
+      'Observed for the first four. “Should be” marks what is not fixed in this guide either.',
+    ),
+    remember: ['Optional parts must stay optional', 'Await, and listen for errors', '503 is not 401'],
+    deeper: [
+      'An unhandled rejection or an unhandled `error` event ends a Node process by design. Continuing in an unknown state would be worse.',
+      'A process manager restarts the API after a crash. The next question to the tutor stops it again.',
+      'If Redis is missing at the start, the process stays alive without listening, so nothing restarts it.',
+    ],
+    code: [be('controllers/solveDoubt.js', 88, 96), be('index.js', 32, 45)],
+    followUps: [
+      { q: 'Without Redis, should people be let in?', a: 'For this project, yes: the worst case is a logged-out token that works for up to an hour. For a bank, no. The point is to decide it, not to let a crash decide.' },
+      { q: 'How would you test this?', a: 'Start everything, stop one service at a time, and look. It takes a few minutes and found both crashes.' },
+    ],
+    avoid: '“It is deployed on AWS, so it is reliable.” The server stays up. The process on it does not.',
+  },
+  {
+    id: 14,
+    title: 'A thousand people submit at once. What breaks?',
+    say: 'The judge’s quota, first. Every submission is a batch plus several questions, so a thousand submissions are several thousand requests within seconds. The API would keep a thousand connections open and poll for each one. Node can hold them, but if the process restarts, all of those verdicts are lost and the submissions stay pending. I would move judging into the background. Submit saves the attempt, puts its id into a queue and answers at once. A few workers take ids from the queue, talk to the judge at the pace it allows, and store the verdict. The page asks for its result, or is told. A rush then becomes a longer wait instead of an outage. The database is not the problem.',
+    visual: sequence(
+      'With a queue',
+      [LANES.browser, LANES.api, { id: 'queue', name: 'Queue' }, { id: 'worker', name: 'Worker' }, LANES.judge],
+      [
+        call('browser', 'api', 'Submit'),
+        call('api', 'queue', 'id of the submission'),
+        reply('api', 'browser', 'received'),
+        call('worker', 'queue', 'next, please'),
+        call('worker', 'judge', 'code and tests'),
+        reply('judge', 'worker', 'results'),
+        call('browser', 'api', 'is mine ready?'),
+      ],
+    ),
+    remember: ['The quota goes first', 'Queue and workers', 'Wait longer, not fail'],
+    deeper: [
+      'Redis is already there and can be the queue.',
+      'A worker that crashes must not lose its job. The id goes back into the queue if it is not confirmed in time.',
+      'A limit per person keeps one user from filling the queue.',
+    ],
+    code: [be('controllers/userSubmission.js', 50, 54)],
+    followUps: [
+      { q: 'Why not simply start more API processes?', a: 'They would hold more connections, but the judge’s quota stays the same. More processes would only reach it sooner.' },
+      { q: 'How does the page learn the verdict?', a: 'Asking once a second is enough here. Server-sent events would be nicer and need only one open connection.' },
+    ],
+    avoid: '“Add a load balancer.” It spreads work that is mostly waiting for one outside service.',
+  },
+  {
+    id: 15,
+    title: 'What would you fix first?',
+    say: 'I would sort by damage. First, what stops everybody: the unhandled error in the AI tutor and the missing listener on the Redis connection. That is two lines. Second, what makes the project unusable on a new installation: the unique index that allows only one user, and the folder name that does not work on Linux. Third, what makes its results wrong: every submission counts as solved, and wrong and error are swapped. Fourth, security: hide the cookie from scripts, read the role from the database, and limit requests per person. Then I would write tests for exactly these cases, because the project has none, and every one of these bugs passed unnoticed when the right answer was submitted by the only user.',
+    visual: table(
+      ['Order', 'Fix', 'New lines'],
+      [
+        ['1', 'Await the AI call, listen for Redis errors', '2'],
+        ['2', 'Remove the unique index, rename the folder', '0'],
+        ['3', 'Check the verdict, name the statuses', '13'],
+        ['4', 'Cookie settings, role from the database, limits', 'A few, plus a counter'],
+        ['5', 'Tests for all of the above', 'More than the fixes'],
+      ],
+      'Sorted by damage, not by effort.',
+    ),
+    remember: ['Crashes before features', 'Sort by damage', 'Test the unhappy path'],
+    deeper: [
+      'Ten of these fixes are written, tested and shown in the [bug lab](/lab).',
+      'The bugs have a common cause: each was tried once, with one user, a right answer and every service running.',
+      'Naming your own weak spots, with their size and their fix, is the strongest answer to this question.',
+    ],
+    code: [be('controllers/userSubmission.js', 90, 95)],
+    followUps: [
+      { q: 'How did you find them?', a: 'By running the project against stand-ins for the outside services, submitting wrong answers on purpose, and switching the services off one by one.' },
+      { q: 'What would you leave alone?', a: 'Judge0, MongoDB, the single API process and the direct video uploads. They fit the size of the project.' },
+    ],
+    avoid: '“Nothing, it works.” It works for one user with the right answer.',
+  },
+];
