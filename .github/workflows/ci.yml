@@ -1,0 +1,31 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: guide
+      # The tests compare every excerpt with the project, at the commit in src/lib/source.ts.
+      - uses: actions/checkout@v4
+        with:
+          repository: anirudh0510/Leetcode_project
+          ref: 5da2eee269dba2b9a1833b0e03b7756e676e5f6e
+          path: Leetcode_project
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: guide/package-lock.json
+      - run: npm ci
+        working-directory: guide
+      - run: npm test -- --run
+        working-directory: guide
+      - run: npm run build
+        working-directory: guide

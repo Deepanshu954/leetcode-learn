@@ -54,7 +54,7 @@ export const numbers: Doc = {
         table(
           ['What', 'Value'],
           [
-            ['How long `waiting(1000)` waits', 'About 0.1 ms'],
+            ['How long `waiting(1000)` waits', `${seen.waitingFor1000MsTakes} ms as committed, ${fixed.waitingFor1000MsTakes.toLocaleString('en')} ms with the fix`],
             ['Questions to a judge that needs 2 s, at 100 ms each', `${seen.polling[1].statusRequests} as committed, ${fixed.polling[1].statusRequests} with a working wait`],
             ['Time before an answer when MongoDB is down', `${seen.mongoStops.waitedSeconds} s, then ${seen.mongoStops.status}`],
             ['Lifetime left on a logout entry, right after logging out', `${seen.logout.secondsLeft.toLocaleString('en')} s`],

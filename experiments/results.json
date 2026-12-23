@@ -34,7 +34,7 @@
     },
     "secondSolver": {
       "status": 500,
-      "message": "Internal Server Error MongoServerError: Plan executor error during update :: caused by :: E11000 duplicate key error collection: lab.users index: problemSolved_1 dup key: { problemSolved: ObjectId('6b2b55c5f9948c745eb376ee') }",
+      "message": "Internal Server Error MongoServerError: Plan executor error during update :: caused by :: E11000 duplicate key error collection: lab.users index: problemSolved_1 dup key: { problemSolved: ObjectId('6b2b7508a10caaa7bc6e1b39') }",
       "stored": [
         "accepted"
       ]
@@ -86,19 +86,19 @@
         "judgeBusyMs": 2000,
         "roundTripMs": 50,
         "statusRequests": 39,
-        "tookMs": 2112
+        "tookMs": 2108
       },
       {
         "judgeBusyMs": 2000,
         "roundTripMs": 100,
         "statusRequests": 20,
-        "tookMs": 2160
+        "tookMs": 2167
       },
       {
         "judgeBusyMs": 2000,
         "roundTripMs": 200,
         "statusRequests": 11,
-        "tookMs": 2442
+        "tookMs": 2451
       }
     ],
     "judgeRefuses": {
@@ -164,7 +164,7 @@
     "logout": {
       "key": "token:<jwt>",
       "value": "Blocked",
-      "secondsLeft": 3600,
+      "secondsLeft": 3599,
       "oldTokenAgain": {
         "status": 401,
         "message": "Error: Invalid Token"
@@ -186,10 +186,15 @@
       "signatureLength": 40
     },
     "thumbnail": "<img src='https://res.cloudinary.com/lab/video/upload/v1/leetcode-solutions/<id>' />",
+    "afterSecondVideo": "the older one is still shown",
+    "signUpWithOwnSolvedList": {
+      "status": 201,
+      "storedAsSolved": 1
+    },
     "afterDeletingProblem": {
       "submissionsLeft": 13,
-      "videoRecordsLeft": 1,
-      "usersStillListingIt": 10,
+      "videoRecordsLeft": 2,
+      "usersStillListingIt": 11,
       "cloudinaryDeletes": 0
     },
     "adminRegisters": {
@@ -215,6 +220,7 @@
       "serverRunning": false,
       "nextRequestByAnyone": 0
     },
+    "waitingFor1000MsTakes": 0.1,
     "page": {
       "titleContrastOnBlack": {
         "light": 1.2,
@@ -231,14 +237,14 @@
       "tokenReadableByScripts": true,
       "explanationLine": "Explanation:",
       "solutionsBeforeSolving": 3,
-      "editorialWithoutVideo": [
-        "0:00",
-        "NaN:NaN"
-      ],
       "openingAdminPageDirectly": {
         "asked": "/admin/create",
         "landedOn": "/"
       },
+      "editorialWithoutVideo": [
+        "0:00",
+        "NaN:NaN"
+      ],
       "failedSignIn": {
         "pageShows": [
           "Leetcode",
@@ -265,18 +271,18 @@
         "blankPage": true,
         "error": "a.map is not a function"
       },
+      "codeAfterSwitchingLanguage": "// javascript starter",
+      "updateProblemPage": "",
       "panelsOnA390pxPhone": [
         195,
         195
       ],
-      "codeAfterSwitchingLanguage": "// javascript starter",
-      "updateProblemPage": "",
       "wrongAnswerShows": [
         "❌",
         "Test Cases Passed: 0/3"
       ],
-      "badgeAfterOnlyAWrongAnswer": true,
       "easyBadge": "badge-error",
+      "badgeAfterOnlyAWrongAnswer": true,
       "submitWhenJudgeFails": "Click \"Submit\" to submit your solution for evaluation.",
       "runWhenJudgeFails": {
         "blankPage": true,
@@ -377,19 +383,19 @@
         "judgeBusyMs": 2000,
         "roundTripMs": 50,
         "statusRequests": 3,
-        "tookMs": 2225
+        "tookMs": 2227
       },
       {
         "judgeBusyMs": 2000,
         "roundTripMs": 100,
         "statusRequests": 3,
-        "tookMs": 2428
+        "tookMs": 2429
       },
       {
         "judgeBusyMs": 2000,
         "roundTripMs": 200,
         "statusRequests": 3,
-        "tookMs": 2828
+        "tookMs": 2827
       }
     ],
     "judgeRefuses": {
@@ -477,10 +483,15 @@
       "signatureLength": 40
     },
     "thumbnail": "<img src='https://res.cloudinary.com/lab/video/upload/v1/leetcode-solutions/<id>' />",
+    "afterSecondVideo": "the older one is still shown",
+    "signUpWithOwnSolvedList": {
+      "status": 201,
+      "storedAsSolved": 1
+    },
     "afterDeletingProblem": {
       "submissionsLeft": 13,
-      "videoRecordsLeft": 1,
-      "usersStillListingIt": 7,
+      "videoRecordsLeft": 2,
+      "usersStillListingIt": 8,
       "cloudinaryDeletes": 0
     },
     "adminRegisters": {
@@ -507,6 +518,7 @@
       "answeredWhileDown": false,
       "onceRedisIsBack": 200
     },
+    "waitingFor1000MsTakes": 1006,
     "page": {
       "titleContrastOnBlack": {
         "light": 1.2,
@@ -521,10 +533,12 @@
         "pageMentionsPassword": false
       },
       "tokenReadableByScripts": true,
+      "explanationLine": "Explanation: Add them.",
       "openingAdminPageDirectly": {
         "asked": "/admin/create",
         "landedOn": "/"
       },
+      "solutionsBeforeSolving": 3,
       "failedSignIn": {
         "pageShows": [
           "Leetcode",
@@ -534,12 +548,15 @@
         ],
         "emailBox": ""
       },
-      "explanationLine": "Explanation: Add them.",
-      "solutionsBeforeSolving": 3,
       "editorialWithoutVideo": [
         "0:00",
         "NaN:NaN"
       ],
+      "emptyHistory": {
+        "pageShows": "No submissions found for this problem",
+        "blankPage": false,
+        "error": null
+      },
       "chatRequests": [
         [
           "model: Hi, How are you",
@@ -554,23 +571,18 @@
           "user: What about negatives?"
         ]
       ],
-      "emptyHistory": {
-        "pageShows": "No submissions found for this problem",
-        "blankPage": false,
-        "error": null
-      },
       "updateProblemPage": "",
+      "codeAfterSwitchingLanguage": "// javascript starter",
       "panelsOnA390pxPhone": [
         195,
         195
       ],
-      "codeAfterSwitchingLanguage": "// javascript starter",
       "easyBadge": "badge-error",
-      "submitWhenJudgeFails": "Click \"Submit\" to submit your solution for evaluation.",
       "wrongAnswerShows": [
         "❌",
         "Test Cases Passed: 0/3"
       ],
+      "submitWhenJudgeFails": "Click \"Submit\" to submit your solution for evaluation.",
       "badgeAfterOnlyAWrongAnswer": false,
       "runWhenJudgeFails": {
         "blankPage": true,

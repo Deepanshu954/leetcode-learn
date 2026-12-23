@@ -1,39 +1,58 @@
 # leetcode-learn
 
 An interactive guide to how [Leetcode_project](https://github.com/anirudh0510/Leetcode_project)
-works, end to end. Vite, React, TypeScript and plain CSS.
+works, end to end. Press Submit on the first page: your program runs in the browser, and its request
+travels through the system step by step.
 
-> **Work in progress, paused.** The site does not run yet: `npm run dev` and `npm run build` need
-> the missing files listed below.
+## What is in it
 
-## Done
+| Chapter | Contents |
+|---|---|
+| How it works | 14 pages on every part, with the real code beside the text |
+| The design | Requirements, qualities, an estimate, the API, the data, the trade-offs |
+| Build it step by step | Eight steps from an empty folder to the whole project, then what to change next |
+| Watch it work | Twelve requests to play on the system map, and a lab with ten real bugs |
+| Hands on | Seven demos: judge, login token, unique index, polling, chat, passwords, signed upload |
+| Explain it | Fifteen interview questions with spoken answers, and a timer |
 
-- `experiments/`: runs the project as committed and with ten suggested fixes, and records both in `results.json`
-- `src/data/`: all content (documentation, design, build steps, requests, bug lab, 15 questions)
-- `src/lib/`: the logic behind the demos, with tests
-- `src/components/` and `src/pages/`: navigation, system map, sequence diagrams, code panes, and the
-  documentation, build, compare, request and bug lab pages. Not yet seen in a browser
+Progress and guesses stay in the reader's browser. Light and dark, phone and desktop, left and right
+arrow keys to turn pages.
 
-## Still to do
-
-1. `src/main.tsx`, `src/App.tsx` (routes from `src/data/nav.ts`) and all styles in `src/styles/`
-2. Overview page: a working Submit button on the system map, part details, chapter balloons
-3. Question list, question page and timed practice
-4. Seven demo screens in `src/demos/`: judge, token, index, polling, chat, signup, upload
-5. `src/content.test.tsx`: excerpts match the project, no credentials appear, every page renders
-6. CI workflow, then a check of every page on desktop and phone, in light and dark
-7. Record three more values in the experiments: how long `waiting(1000)` really takes (typed by hand
-   in `docs-reference.ts` for now), which of two videos is shown, and a sign-up that sends its own
-   `problemSolved`
-
-## Commands
+## Run it
 
 ```bash
 npm ci
-npm test -- --run
-REPO_DIR=/path/to/Leetcode_project npm run excerpts      # after changing a line reference
-REPO_DIR=/path/to/Leetcode_project npm run experiments   # see experiments/README.md
+npm run dev
 ```
 
-Code excerpts are copied from the project by a script, never typed. Suggested fixes live in
-`src/data/fixes.ts` and are not part of the project.
+`npm run build` writes a static site to `dist/`. It uses relative addresses, so any static host and
+any folder will do.
+
+## How it stays correct
+
+- **No code is typed by hand.** `src/data/excerpts.json` is copied from the project, at the commit in
+  `src/lib/source.ts`. After changing a line reference, run `npm run excerpts`.
+- **Behaviour was observed, not assumed.** `experiments/` runs the project as committed and with ten
+  suggested fixes, and the guide reads its measured values from `experiments/results.json`.
+- **Fixes are suggestions.** They live in `src/data/fixes.ts` and are not part of the project.
+- **The tests** compare every excerpt with the project, make sure none of its credentials end up
+  here, and open every page.
+
+```bash
+git clone https://github.com/anirudh0510/Leetcode_project ../Leetcode_project
+npm test -- --run      # or set REPO_DIR to another clone
+```
+
+If the project moves on, check out the new commit there, update `COMMIT` and the commit in
+`.github/workflows/ci.yml`, then run the experiments, the excerpts and the tests again.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `src/data/` | All content, as typed data |
+| `src/lib/` | The logic behind the demos, ported from the project |
+| `src/components/`, `src/pages/`, `src/demos/` | The interface |
+| `experiments/` | The evidence, see its own README |
+
+Built with Vite, React, TypeScript and plain CSS.

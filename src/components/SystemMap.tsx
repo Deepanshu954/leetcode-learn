@@ -31,7 +31,7 @@ function measure(width: number, services: Service[]) {
   const total = width || 880;
   const narrow = total < 620;
   const bar = narrow ? 68 : total < 800 ? 108 : 128;
-  const box = narrow ? 126 : total < 800 ? 152 : 180;
+  const box = narrow ? 126 : total < 800 ? 166 : 180;
   const gap = (total - 2 * bar - box) / 2;
   const row = narrow ? 52 : 66;
   const high = narrow ? 40 : 50;
@@ -121,16 +121,16 @@ export function SystemMap({ label, services, active, playKey, hops, down = [], s
       e.preventDefault();
       onSelect?.(id);
     };
-    const button = onSelect && { role: 'button', tabIndex: 0, 'aria-pressed': selected === id, 'aria-label': `${part.name}: ${part.detail}`, onClick: () => onSelect(id), onKeyDown: press };
+    const second = isDown ? 'down' : service ? part.detail : id === 'api' ? 'Express' : 'React app';
+    const button = onSelect && { role: 'button', tabIndex: 0, 'aria-pressed': selected === id, 'aria-label': `${part.name} ${second}`, onClick: () => onSelect(id), onKeyDown: press };
     const middle = y + h / 2;
     const textX = service ? x + (m.narrow ? 34 : 44) : x + w / 2;
     const anchor = service ? 'start' : 'middle';
-    const second = isDown ? 'down' : service ? part.detail : id === 'api' ? 'Express' : 'React app';
     return (
       <g key={id} className={`place${state}`} {...button}>
         <rect x={x} y={y} width={w} height={h} rx={service ? 9 : 12} />
         {service && <path className="glyph" d={GLYPH[id as Service]} transform={`translate(${x + (m.narrow ? 9 : 12)} ${middle - 9}) scale(0.76)`} />}
-        <text className="place-name" x={textX} y={m.narrow && !isDown ? middle + 5 : middle - 3} textAnchor={anchor}>{part.name}</text>
+        <text className="place-name" x={textX} y={m.narrow && !isDown ? middle + 5 : middle - 3} textAnchor={anchor}>{`${part.name} `}</text>
         {(!m.narrow || isDown) && <text className="place-detail" x={textX} y={middle + 14} textAnchor={anchor}>{second}</text>}
       </g>
     );

@@ -23,7 +23,7 @@ export const architecture: Doc = {
           ['Part', 'Job', 'What else could do it'],
           (['browser', 'api', ...SERVICES] as const).map((id) => [PARTS[id].name, PARTS[id].job, PARTS[id].instead]),
         ),
-        text('Select any part on the [overview](/) to see its code and what happens when it is down.'),
+        text('Select any part on the [overview](/) to see its code and what breaks without it.'),
       ],
     },
     {

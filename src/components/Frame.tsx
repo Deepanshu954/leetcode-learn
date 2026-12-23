@@ -56,7 +56,7 @@ function ThemeSwitch() {
     choose(dark ? 'light' : 'dark');
   };
   return (
-    <button type="button" className="button button-quiet" onClick={flip} aria-label="Switch between light and dark colours">
+    <button type="button" className="button button-quiet" onClick={flip}>
       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4Z" fill="currentColor" /></svg>
       <span className="wide-only">Light or dark</span>
     </button>
@@ -79,7 +79,7 @@ export function TopBar({ route, open, onMenu }: { route: string; open: boolean; 
     return () => window.removeEventListener('keydown', turn);
   }, [previous, next]);
   return (
-    <div className={`topbar hue-${chapter.hue}`}>
+    <header className={`topbar hue-${chapter.hue}`}>
       <button type="button" className="button narrow-only" aria-expanded={open} aria-controls="nav" onClick={onMenu}>{open ? 'Close' : 'Chapters'}</button>
       <p className="topbar-place">
         <strong>{chapter.title}</strong>
@@ -90,7 +90,7 @@ export function TopBar({ route, open, onMenu }: { route: string; open: boolean; 
         {previous && <a className="button" href={to(previous.path)} title={`${previous.title} (left arrow key)`}>Back</a>}
         {next && <a className="button" href={to(next.path)} title={`${next.title} (right arrow key)`}>Next</a>}
       </span>
-    </div>
+    </header>
   );
 }
 

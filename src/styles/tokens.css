@@ -1,0 +1,38 @@
+/* Colours. Green, amber and red are verdicts and always come with a word or a sign.
+   The chapter colours (hue-*) only say where you are. Each value: light, then dark. */
+:root {
+  color-scheme: light dark;
+  --hall: light-dark(#eaeef6, #0f1427);
+  --paper: light-dark(#ffffff, #161c34);
+  --raised: light-dark(#f4f6fb, #1d2442);
+  --ink: light-dark(#161d38, #e9edf9);
+  --soft: light-dark(#525c7a, #a9b3d0);
+  --rule: light-dark(#d5dbe8, #2d3658);
+  --strong: light-dark(#8b95b0, #5d6a96);
+
+  --ok: light-dark(#0f6b35, #74dd9b);
+  --ok-wash: light-dark(#dff3e6, #173a36);
+  --mid: light-dark(#7d5200, #ffcb6b);
+  --mid-wash: light-dark(#fcefcf, #3a3230);
+  --bad: light-dark(#b0242f, #ff9d9f);
+  --bad-wash: light-dark(#fbe5e4, #3f2438);
+  --none-wash: light-dark(#e6eaf3, #2a3354);
+
+  --text: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+  --title: 'Gabarito Variable', var(--text);
+
+  --small: 0.875rem;
+  --gap: 1.25rem;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* --hue for text and lines, --air for the balloon, --wash for backgrounds. */
+.hue-ink { --hue: var(--ink); --air: light-dark(#8a95b5, #8a95b5); --wash: var(--none-wash); }
+.hue-blue { --hue: light-dark(#2b49c9, #a8baff); --air: #5b7cff; --wash: light-dark(#e6ebff, #222e5e); }
+.hue-violet { --hue: light-dark(#7434b4, #d2afff); --air: #a66bf2; --wash: light-dark(#f1e7fd, #33285c); }
+.hue-orange { --hue: light-dark(#b0470a, #ffb886); --air: #ff8b3d; --wash: light-dark(#ffeadc, #432d38); }
+.hue-teal { --hue: light-dark(#0b6673, #79dee8); --air: #22b8c6; --wash: light-dark(#dbf4f6, #173c4f); }
+.hue-pink { --hue: light-dark(#ad2168, #ffa8cd); --air: #f2589f; --wash: light-dark(#fde6f0, #43264a); }
+.hue-gold { --hue: light-dark(#7a5800, #ffd873); --air: #f4b61c; --wash: light-dark(#fdf1d0, #3d3633); }

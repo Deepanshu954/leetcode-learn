@@ -1,7 +1,7 @@
 // Runs the project twice, as committed and with the guide's suggested fixes, and records what each
 // copy does. Usage: see README.md in this folder.
 import { cpus, tmpdir } from 'node:os';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,12 +56,26 @@ try {
   await committed.stop('api');
   for (const lane of lanes) renameModels(join(lane.dir, 'backend'));
 
+  // How long does the project's own waiting(1000) wait? The lines are taken from each copy as they are.
+  const timeWaiting = async (lane) => {
+    const source = readFileSync(join(lane.dir, 'backend/src/utils/problemUtility.js'), 'utf8');
+    const from = source.indexOf('const waiting');
+    const waiting = new Function(`${source.slice(from, source.indexOf('const submitToken'))}; return waiting;`)();
+    const before = performance.now();
+    await waiting(1000);
+    return Number((performance.now() - before).toFixed(1));
+  };
+  const [waited, waitedFixed] = [await timeWaiting(committed), await timeWaiting(fixed)];
+
   say('starting three copies');
   await Promise.all(lanes.map((lane) => lane.start()));
   const outages = probeOutages(outage); // mostly waiting, so it runs beside the rest
   const websites = playwright && Promise.all([committed.startWeb(), fixed.startWeb()]);
   say('asking the backends');
   [results.asCommitted, results.withFixes] = await Promise.all([probeApi(committed, 'explaination'), probeApi(fixed, 'explanation')]);
+
+  results.asCommitted.waitingFor1000MsTakes = waited;
+  results.withFixes.waitingFor1000MsTakes = waitedFixed;
 
   if (playwright) {
     await websites;

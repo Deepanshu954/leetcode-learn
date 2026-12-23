@@ -113,9 +113,10 @@ export const video: Doc = {
       beside: [code(fe('components/Editorial.jsx', 11, 15))],
     },
     {
-      title: 'Deleting',
+      title: 'Replacing and deleting',
       blocks: [
         list(
+          'There is no replacing. Upload a second video for a problem and both are kept, but `findOne` returns the older one, so the new one is never seen. Delete first, then upload.',
           'The record goes first, then the file. If Cloudinary fails in between, the file stays there with nothing pointing to it.',
           'The admin page asks “Are you sure you want to delete this problem?” although only the video is deleted, and then removes the whole row from its list until the page is reloaded.',
         ),

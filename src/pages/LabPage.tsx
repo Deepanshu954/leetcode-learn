@@ -93,7 +93,7 @@ export function LabPage({ route }: { route: string }) {
       </p>
       <Case key={bug.id} bug={bug} guess={guesses[bug.id]} onGuess={(option) => setGuesses({ ...guesses, [bug.id]: option })} />
       {guesses[bug.id] !== undefined && (
-        <p><button type="button" className="button button-main" onClick={() => { setId(next.id); document.querySelector('.lab-picker')?.scrollIntoView(); }}>Next bug: {next.short}</button></p>
+        <p className="next-bug"><button type="button" className="button button-main" onClick={() => { setId(next.id); document.querySelector('.lab-picker')?.scrollIntoView(); }}>Next bug: {next.short}</button></p>
       )}
       <section className="section flow">
         <h2>Seven smaller ones</h2>

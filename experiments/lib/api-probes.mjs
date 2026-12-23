@@ -121,6 +121,11 @@ export async function probeApi(lane, spelling) {
   out.uploadSignature = { fields: Object.keys(signed), signatureLength: signed.signature.length };
   await admin.post('/video/save', { problemId: problem, cloudinaryPublicId: signed.public_id, secureUrl: 'https://res.cloudinary.com/lab/video/upload/v1/x.mp4', duration: 60 });
   out.thumbnail = (await admin.get(`/problem/problemById/${problem}`)).data.thumbnailUrl.replace(/leetcode-solutions\/\S+?(\?|')/, 'leetcode-solutions/<id>$1').replace(/\?_a=[^']+/, '');
+  await admin.post('/video/save', { problemId: problem, cloudinaryPublicId: `${signed.public_id}9`, secureUrl: 'https://res.cloudinary.com/lab/video/upload/v1/newer.mp4', duration: 60 });
+  out.afterSecondVideo = (await admin.get(`/problem/problemById/${problem}`)).data.secureUrl.endsWith('newer.mp4') ? 'the newer one is shown' : 'the older one is still shown';
+  const eager = new Visitor(lane.api);
+  const claimed = await eager.post('/user/register', { firstName: 'Eager', emailId: 'eager@example.com', password: 'Abcdef1!', problemSolved: [problem] });
+  out.signUpWithOwnSolvedList = { status: claimed.status, storedAsSolved: (await users.findOne({ emailId: 'eager@example.com' })).problemSolved.length };
   await lane.services({});
   await admin.del(`/problem/delete/${problem}`);
   const left = (name) => lane.db.collection(name).countDocuments({ problemId: lane.id(problem) });

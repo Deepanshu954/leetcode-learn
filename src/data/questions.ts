@@ -20,7 +20,7 @@ export const QUESTIONS: Question[] = [
     ],
     code: [be('index.js', 26, 30)],
     followUps: [
-      { q: 'What was the hardest part?', a: 'Judging. It depends on an outside service that answers later, and its answers have to be translated into something a person understands.' },
+      { q: 'Which part is the trickiest?', a: 'Judging. It depends on an outside service that answers later, and its answers have to be translated into something a person understands.' },
       { q: 'Who are the users?', a: 'People who practise, and admins who add problems. An admin is an ordinary account with a different role.' },
     ],
     avoid: 'Listing technologies without saying what each one is for. “We used Redis” invites “for what?”',
@@ -154,7 +154,7 @@ export const QUESTIONS: Question[] = [
     code: [be('controllers/userAuthent.js', 78, 87)],
     followUps: [
       { q: 'Could you log someone out everywhere?', a: 'Not like this, because the server does not know which tokens exist. A version number on the user, copied into the token and compared, would do it.' },
-      { q: 'What if Redis is down?', a: 'As committed, the API stops, because nobody listens for the connection error. With a listener, requests wait until Redis is back. Refusing or allowing them in the meantime is a decision to make on purpose.' },
+      { q: 'And when Redis cannot be reached?', a: 'As committed, the API stops, because nobody listens for the connection error. With a listener, requests wait until Redis is back. Refusing or allowing them in the meantime is a decision to make on purpose.' },
     ],
     avoid: '“We delete the token.” The token is on other people’s computers. You can only stop accepting it.',
   },
